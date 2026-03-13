@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MatchMotion - Intelligent Badminton Coach</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            overflow-x: hidden;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+        }
+
+        section {
+            min-height: 100vh;
+            scroll-margin-top: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 1200px;
+            padding: 15px 30px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .navbar-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+        }
+
+        .navbar-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0040a0;
+        }
+
+        .navbar-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .navbar-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        .navbar-links a:hover,
+        .navbar-links a.active {
+            color: #0040a0;
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            gap: 4px;
+        }
+
+        .hamburger span {
+            width: 25px;
+            height: 2px;
+            background: #0040a0;
+            transition: 0.3s;
+        }
+
+        .hero-section {
+            text-align: center;
+            padding-top: 120px;
+        }
+
+        .hero-logo {
+            width: 150px;
+            height: 150px;
+            border-radius: 24px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .hero-title {
+            font-size: 64px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #0040a0, #0060a0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 24px;
+            color: #666;
+            margin-bottom: 40px;
+            max-width: 600px;
+        }
+
+        .download-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .download-button {
+            height: 60px;
+            transition: transform 0.3s ease;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .download-button:hover {
+            transform: scale(1.05);
+        }
+
+        .features-section {
+            background: linear-gradient(135deg, #0040a0, #0060a0);
+            color: white;
+            text-align: center;
+            flex-direction: column;
+        }
+
+        .features-heading {
+            font-size: 48px;
+            font-weight: 600;
+            margin-bottom: 60px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .carousel-container {
+            position: relative;
+            width: 100%;
+            height: 70vh;
+            perspective: 1000px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .carousel {
+            position: relative;
+            width: 280px;
+            height: 100%;
+            transform-style: preserve-3d;
+        }
+
+        .carousel-slide {
+            position: absolute;
+            width: 280px;
+            height: auto;
+            max-height: 580px;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.5s ease;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .carousel-slide img {
+            width: 100%;
+            height: auto;
+            max-height: 580px;
+            object-fit: contain;
+            border-radius: 32px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .carousel-slide.active {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1) rotateY(0deg);
+            z-index: 10;
+            pointer-events: auto;
+        }
+
+        .carousel-slide.prev {
+            opacity: 0.6;
+            transform: translate(-130%, -50%) scale(0.8) rotateY(25deg);
+            z-index: 5;
+        }
+
+        .carousel-slide.next {
+            opacity: 0.6;
+            transform: translate(30%, -50%) scale(0.8) rotateY(-25deg);
+            z-index: 5;
+        }
+
+        .carousel-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            z-index: 15;
+        }
+
+        .carousel-nav:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .carousel-nav.prev-btn {
+            left: 20px;
+        }
+
+        .carousel-nav.next-btn {
+            right: 20px;
+        }
+
+        .carousel-dots {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 40px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .dot.active {
+            background: white;
+        }
+
+        .mission-section {
+            text-align: center;
+            background: #f8fafc;
+        }
+
+        .mission-text {
+            font-size: 42px;
+            font-weight: 500;
+            max-width: 800px;
+            line-height: 1.4;
+            color: #333;
+        }
+
+        .highlight {
+            color: #0040a0;
+            font-weight: 600;
+        }
+
+        .founder-section {
+            text-align: center;
+            background: white;
+        }
+
+        .founder-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 60px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .founder-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #0040a0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+        }
+
+        .founder-image {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            margin: 0 auto 30px;
+            border: 4px solid #0040a0;
+        }
+
+        .founder-name {
+            font-size: 36px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .founder-bio {
+            font-size: 18px;
+            color: #666;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+
+        .download-section {
+            text-align: center;
+            background: linear-gradient(135deg, #0040a0, #0060a0);
+            color: white;
+        }
+
+        .download-title {
+            font-size: 48px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #c0e0e0, #e0c000);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .download-subtitle {
+            font-size: 20px;
+            margin-bottom: 40px;
+            opacity: 0.9;
+        }
+
+        .footer {
+            background: #1a1a1a;
+            color: white;
+            padding: 40px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .footer-logo {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+        }
+
+        .footer-info {
+            text-align: right;
+        }
+
+        .footer-email {
+            color: #0040a0;
+            text-decoration: none;
+            font-weight: 500;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .footer-copyright {
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        .animate-on-scroll {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .animate-on-scroll.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .navbar-links {
+                display: none;
+            }
+
+            .hamburger {
+                display: flex;
+            }
+
+            .hero-title {
+                font-size: 40px;
+            }
+
+            .hero-subtitle {
+                font-size: 18px;
+            }
+
+            .features-heading {
+                font-size: 36px;
+            }
+
+            .carousel-slide img {
+                max-width: 240px;
+                max-height: 50vh;
+            }
+
+            .carousel-nav {
+                display: none;
+            }
+
+            .download-buttons {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .mission-text {
+                font-size: 28px;
+            }
+
+            .founder-card {
+                padding: 40px 20px;
+            }
+
+            .download-title {
+                font-size: 36px;
+            }
+
+            .footer {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+
+            .footer-info {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <img src="logo.png" alt="MatchMotion Logo" class="navbar-logo">
+            <span class="navbar-title">MatchMotion</span>
+        </div>
+        <div class="navbar-links">
+            <a href="#home" class="active">Home</a>
+            <a href="#features">Features</a>
+            <a href="#about">About</a>
+            <a href="#download">Download</a>
+        </div>
+        <div class="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </nav>
+
+    <section id="home" class="hero-section">
+        <div class="animate-on-scroll">
+            <img src="logo.png" alt="MatchMotion Logo" class="hero-logo">
+            <h1 class="hero-title">MatchMotion</h1>
+            <p class="hero-subtitle">Your intelligent badminton coach in your pocket</p>
+            <div class="download-buttons">
+                <a href="https://apps.apple.com/us/app/matchmotion/id6756801377" target="_blank">
+                    <img src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" 
+                         alt="Download on App Store" class="download-button">
+                </a>
+                <a href="https://play.google.com/store/apps/details?id=com.jinyuan.matchmotion" target="_blank">
+                    <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" 
+                         alt="Get it on Google Play" class="download-button">
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="features-section">
+        <h2 class="features-heading animate-on-scroll">See It In Action</h2>
+        <div class="carousel-container">
+            <div class="carousel">
+                <div class="carousel-slide active">
+                    <img src="appSS/screenshot1.png" alt="MatchMotion Screenshot 1">
+                </div>
+                <div class="carousel-slide">
+                    <img src="appSS/screenshot2.png" alt="MatchMotion Screenshot 2">
+                </div>
+                <div class="carousel-slide">
+                    <img src="appSS/screenshot3.png" alt="MatchMotion Screenshot 3">
+                </div>
+                <div class="carousel-slide">
+                    <img src="appSS/screenshot4.png" alt="MatchMotion Screenshot 4">
+                </div>
+                <div class="carousel-slide">
+                    <img src="appSS/screenshot5.png" alt="MatchMotion Screenshot 5">
+                </div>
+                <div class="carousel-slide">
+                    <img src="appSS/screenshot6.png" alt="MatchMotion Screenshot 6">
+                </div>
+            </div>
+            <button class="carousel-nav prev-btn" onclick="prevSlide()">‹</button>
+            <button class="carousel-nav next-btn" onclick="nextSlide()">›</button>
+        </div>
+        <div class="carousel-dots">
+            <div class="dot active" onclick="currentSlideIndex(0)"></div>
+            <div class="dot" onclick="currentSlideIndex(1)"></div>
+            <div class="dot" onclick="currentSlideIndex(2)"></div>
+            <div class="dot" onclick="currentSlideIndex(3)"></div>
+            <div class="dot" onclick="currentSlideIndex(4)"></div>
+            <div class="dot" onclick="currentSlideIndex(5)"></div>
+        </div>
+    </section>
+
+    <section id="mission" class="mission-section">
+        <div class="animate-on-scroll">
+            <p class="mission-text">
+                Transform your badminton journey with <span class="highlight">AI-powered insights</span> 
+                that turn every match recording into a masterclass. <span class="highlight">Elevate your game</span> 
+                with precision analysis and personalized coaching.
+            </p>
+        </div>
+    </section>
+
+    <section id="about" class="founder-section">
+        <div class="founder-card animate-on-scroll">
+            <div class="founder-label">Meet The Founder</div>
+            <img src="logo.png" alt="Jinyuan Li" class="founder-image">
+            <h3 class="founder-name">Jinyuan Li</h3>
+            <p class="founder-bio">
+                A passionate student entrepreneur dedicated to revolutionizing sports training through technology. 
+                Combining expertise in AI and computer vision with a deep love for badminton, Jinyuan is building 
+                the future of intelligent sports coaching to help athletes reach their full potential.
+            </p>
+        </div>
+    </section>
+
+    <section id="download" class="download-section">
+        <div class="animate-on-scroll">
+            <h2 class="download-title">Ready to Get Started?</h2>
+            <p class="download-subtitle">Join thousands of players improving their badminton skills with AI</p>
+            <div class="download-buttons">
+                <a href="https://apps.apple.com/us/app/matchmotion/id6756801377" target="_blank">
+                    <img src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" 
+                         alt="Download on App Store" class="download-button">
+                </a>
+                <a href="https://play.google.com/store/apps/details?id=com.jinyuan.matchmotion" target="_blank">
+                    <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" 
+                         alt="Get it on Google Play" class="download-button">
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-brand">
+            <img src="logo.png" alt="MatchMotion Logo" class="footer-logo">
+            <span class="navbar-title">MatchMotion</span>
+        </div>
+        <div class="footer-info">
+            <a href="mailto:hello@codingmind.com" class="footer-email">hello@codingmind.com</a>
+            <div class="footer-copyright">© 2026 MatchMotion. Created by Jinyuan Li.</div>
+        </div>
+    </footer>
+
+    <script>
+        // Carousel functionality
+        const slides = document.querySelectorAll('.carousel-slide');
+        const dots = document.querySelectorAll('.dot');
+        const totalSlides = slides.length;
+        let currentSlide = 0;
+
+        function updateCarousel() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'prev', 'next');
+
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                } else if (index === (currentSlide - 1 + totalSlides) % totalSlides) {
+                    slide.classList.add('prev');
+                } else if (index === (currentSlide + 1) % totalSlides) {
+                    slide.classList.add('next');
+                }
+            });
+            updateDots();
+        }
+
+        function updateDots() {
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentSlide);
+            });
+        }
+
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % totalSlides;
+            updateCarousel();
+        }
+
+        function prevSlide() {
+            currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+            updateCarousel();
+        }
+
+        function currentSlideIndex(index) {
+            currentSlide = index;
+            updateCarousel();
+        }
+
+        // Auto-play
+        let autoPlay = setInterval(nextSlide, 4000);
+
+        // Pause on hover
+        const carouselContainer = document.querySelector('.carousel-container');
+        carouselContainer.addEventListener('mouseenter', () => clearInterval(autoPlay));
+        carouselContainer.addEventListener('mouseleave', () => {
+            autoPlay = setInterval(nextSlide, 4000);
+        });
+
+        // Initialize carousel
+        updateCarousel();
+
+        // Smooth scrolling for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Update active nav link on scroll
+        window.addEventListener('scroll', () => {
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.navbar-links a');
+            
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (window.pageYOffset >= sectionTop - 200) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Intersection Observer for animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.animate-on-scroll').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Mobile menu toggle
+        const hamburger = document.querySelector('.hamburger');
+        const navLinks = document.querySelector('.navbar-links');
+
+        hamburger.addEventListener('click', () => {
+            navLinks.style.display = navLinks.style.display === 'flex' ? 'none' : 'flex';
+        });
+    </script>
+</body>
+</html>
